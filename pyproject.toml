@@ -1,0 +1,58 @@
+[project]
+name = "conformal-gateway"
+version = "0.1.0"
+description = "Risk-controlled abstention gateway for agent tool calls"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "fastapi>=0.118",
+    "uvicorn[standard]>=0.37",
+    "pydantic>=2.11",
+    "scipy>=1.16",
+    "numpy>=2.3",
+    "prometheus-client>=0.23",
+    "httpx>=0.28",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.4",
+    "pytest-cov>=6.2",
+    "mypy>=1.17",
+    "ruff>=0.13",
+    "anthropic>=0.69",
+    "pip-audit>=2.7",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/gateway"]
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+warn_unreachable = true
+disallow_any_explicit = false
+files = ["src", "tests", "bench"]
+
+[[tool.mypy.overrides]]
+module = ["scipy.*", "prometheus_client.*", "anthropic.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --cov=gateway --cov-report=term-missing --cov-branch"
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "ANN", "S"]  # S = flake8-bandit, AST security scan
+ignore = ["B008"]  # FastAPI Depends() in defaults is idiomatic
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["ANN401", "S101"]  # stub doubles mirror an untyped SDK; assert is pytest's idiom

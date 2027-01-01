@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install
+        run: uv pip install --system -e . --group dev
+
+      - name: Lint and AST security scan (ruff + flake8-bandit)
+        run: ruff check .
+
+      - name: Dependency vulnerability audit
+        run: pip-audit --skip-editable --desc
+
+      - name: Type check
+        run: mypy
+
+      - name: Test with branch coverage
+        run: pytest --cov-fail-under=100
+
+      - name: Verify risk guarantee holds out of sample
+        run: PYTHONPATH=src python bench/run_benchmark.py --tasks 4000
